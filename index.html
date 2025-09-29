@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Nombre con foto - Match animado</title>
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #fef6fb;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+  }
+  #container {
+    background: white;
+    border-radius: 12px;
+    padding: 25px 30px;
+    box-shadow: 0 0 15px rgba(255,105,180,0.3);
+    max-width: 400px;
+    width: 90vw;
+    text-align: center;
+  }
+  h2 {
+    color: #d63384;
+    margin-bottom: 15px;
+  }
+  #nameDisplay {
+    font-size: 24px;
+    margin-bottom: 20px;
+    min-height: 30px;
+    letter-spacing: 3px;
+    color: #444;
+  }
+  #lettersContainer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 25px;
+  }
+  button.letterBtn {
+    background: #ff69b4;
+    border: none;
+    color: white;
+    font-weight: bold;
+    font-size: 20px;
+    width: 45px;
+    height: 45px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  button.letterBtn:hover {
+    background: #d63384;
+  }
+  #photosContainer {
+    position: relative;
+    height: 160px; /* espacio para que las imágenes se muevan */
+    margin-top: 20px;
+  }
+  .photo {
+    position: absolute;
+    top: 0;
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #ff69b4;
+    box-shadow: 0 0 10px rgba(255, 105, 180, 0.4);
+    transition: all 1s ease;
+  }
+  #photo1 {
+    left: 0;
+  }
+  #photo2 {
+    right: 0;
+  }
+  /* Cuando hacen match, se aplican estas clases para mover las fotos */
+  .match #photo1 {
+    left: 100px; /* Se mueven hacia el centro */
+    z-index: 2;
+  }
+  .match #photo2 {
+    left: 160px; /* Se mueven hacia el centro y se superponen */
+    z-index: 1;
+    opacity: 0.9;
+  }
+  #clearBtn {
+    margin-top: 20px;
+    background: #888;
+    padding: 10px 25px;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background 0.3s;
+  }
+  #clearBtn:hover {
+    background: #555;
+  }
+  #message {
+    margin-top: 20px;
+    font-size: 24px;
+    font-weight: bold;
+    color: #d63384;
+    display: none;
+  }
+  #nextNameBtn {
+    margin-top: 15px;
+    background: #ff69b4;
+    padding: 8px 20px;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  #nextNameBtn:hover {
+    background: #d63384;
+  }
+</style>
+</head>
+<body>
+  <div id="container">
+    <h2>Escribe dos nombres con las letras</h2>
+    <div id="nameDisplay"></div>
+
+    <div id="lettersContainer"></div>
+
+    <div id="photosContainer">
+      <img id="photo1" class="photo" alt="Foto nombre 1" />
+      <img id="photo2" class="photo" alt="Foto nombre 2" />
+    </div>
+
+    <div id="message">¡se extrañan ! ❤️</div>
+
+    <button id="nextNameBtn">Ingresar Segundo Nombre</button>
+    <button id="clearBtn">Borrar Todo</button>
+  </div>
+
+  <script>
+    const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+    const lettersContainer = document.getElementById('lettersContainer');
+    const nameDisplay = document.getElementById('nameDisplay');
+    const photo1 = document.getElementById('photo1');
+    const photo2 = document.getElementById('photo2');
+    const photosContainer = document.getElementById('photosContainer');
+    const message = document.getElementById('message');
+    const nextNameBtn = document.getElementById('nextNameBtn');
+    const clearBtn = document.getElementById('clearBtn');
+
+    const nameToPhoto = {
+      JHORDY: 'JHORDY.jpg',
+      ROSARIO: 'ROSARIO.jpg',
+    };
+
+    let currentName = '';
+    let firstName = null;
+    let secondName = null;
+
+    // Crear botones de letras
+    letters.forEach(letter => {
+      const btn = document.createElement('button');
+      btn.textContent = letter;
+      btn.classList.add('letterBtn');
+      btn.addEventListener('click', () => {
+        currentName += letter;
+        updateDisplay();
+      });
+      lettersContainer.appendChild(btn);
+    });
+
+    function updateDisplay() {
+      nameDisplay.textContent = currentName;
+    }
+
+    nextNameBtn.addEventListener('click', () => {
+      if (currentName.length === 0) {
+        alert('Por favor escribe un nombre antes de continuar');
+        return;
+      }
+
+      if (!firstName) {
+        firstName = currentName.toUpperCase();
+        currentName = '';
+        updateDisplay();
+        alert('Primer nombre guardado: ' + firstName + '. Ahora escribe el segundo nombre.');
+        nextNameBtn.textContent = 'Mostrar Resultado';
+
+        // Reset fotos y mensaje por si había algo anterior
+        photo1.style.display = 'none';
+        photo2.style.display = 'none';
+        message.style.display = 'none';
+        photosContainer.classList.remove('match');
+      } else if (!secondName) {
+        secondName = currentName.toUpperCase();
+
+        if(nameToPhoto[firstName] && nameToPhoto[secondName]){
+          photo1.src = nameToPhoto[firstName];
+          photo2.src = nameToPhoto[secondName];
+          photo1.style.display = 'block';
+          photo2.style.display = 'block';
+
+          // Añadimos clase que activa la animación de juntar fotos
+          photosContainer.classList.add('match');
+
+          // Mostrar mensaje con un delay para que se note la animación
+          setTimeout(() => {
+            message.style.display = 'block';
+          }, 1000);
+
+        } else {
+          alert('Uno o ambos nombres no tienen foto asignada.');
+          photo1.style.display = 'none';
+          photo2.style.display = 'none';
+          message.style.display = 'none';
+          photosContainer.classList.remove('match');
+        }
+
+        nextNameBtn.disabled = true;
+      }
+    });
+
+    clearBtn.addEventListener('click', () => {
+      currentName = '';
+      firstName = null;
+      secondName = null;
+      updateDisplay();
+      photo1.style.display = 'none';
+      photo2.style.display = 'none';
+      message.style.display = 'none';
+      photosContainer.classList.remove('match');
+      nextNameBtn.textContent = 'Ingresar Segundo Nombre';
+      nextNameBtn.disabled = false;
+    });
+  </script>
+</body>
+</html>
